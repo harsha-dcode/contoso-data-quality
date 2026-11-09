@@ -30,8 +30,9 @@ whole pipeline, because a CSV doesn't carry dtypes and two of the columns fail s
 if you let the import wizard guess — `ShippingDays` becomes 0 instead of NULL on 4,713
 rows, and the five flag columns stop being summable.
 
-Steps 1-3 need the raw files, which aren't distributed here. See
-[About the data](#about-the-data).
+Steps 1-3 need the raw files, which aren't committed. Rebuild them with
+`python provenance/01_generate_dataset.py`; the seed is fixed, so you get the same ones.
+See [About the data](#about-the-data).
 
 `sql/drills.sql` isn't part of the pipeline, it's rebuild-from-blank practice.
 
@@ -199,22 +200,32 @@ trust than one that was never checked.
 
 ## About the data
 
-The dataset is synthetic. It was generated for this project with an LLM: 157,116 raw
-order lines (157,108 after the 8 credit notes are excluded), seven tables, 2022-2025. It
-isn't client data and I'm not presenting it as such. The findings test the method, not
-the Indian retail market.
+The dataset is synthetic: 157,116 raw order lines (157,108 after the 8 credit notes are
+excluded), seven tables, 2022-2025. It was generated from the specification in
+[`provenance/dataset_prompt.md`](provenance/dataset_prompt.md) — an LLM wrote a generator
+from that spec and ran it on 1 September 2026, for Power BI PL-300 practice. This analysis
+reused the output. It isn't client data and I'm not presenting it as such. The findings
+test the method, not the Indian retail market.
 
-I did not specify which defects went in, and that is the reason `sql/02_validation.sql`
-exists in the shape it does. The seven placeholder forms in `ShippingDays`, the five date
-formats, the 15 duplicate dimension keys and the 34 orphan foreign keys were found by
-profiling the staging tables, not read off a list I had written. It is also why the first
-pass missed half of them — it searched for three junk values that had been noticed by eye
-instead of asking the data what would not cast to a number.
+[`provenance/`](provenance/) holds all of it: the specification verbatim, the generator,
+the defect manifest and the data dictionary. The seed is fixed, so
+`python provenance/01_generate_dataset.py` rebuilds the raw CSVs exactly and steps 1-3
+then run.
 
-There is no generator script in this repo and the raw files aren't here either. The clean
-tables are committed, so everything from the analysis onward reproduces — run
-`sql/00_create_clean_tables.sql` and then `sql/04_analysis.sql` — but you can't rebuild
-`data/clean/` from source here, and steps 1-3 won't run without the raw CSVs.
+Read `sql/02_validation.sql` knowing that. The defect *classes* were asked for —
+placeholder strings, mixed date formats, duplicate dimension keys, orphan foreign keys —
+so finding that they exist proves nothing. What the specification did not fix is how many,
+in which columns and in which rows, and the generator missed the rates it was given
+anyway: 0.3% missing `ShippingDays` was requested and the file carries 3.00%, ten times
+that. The counts in the validation step are measured, not recited.
+
+There is also a manifest listing every injected defect with its expected value, and I
+didn't use it. The evidence is at the end of the section above: my first pass found three
+placeholder forms and 2,213 rows where the answer was seven forms and 4,713. With the
+manifest open that could not have happened.
+
+The raw CSVs aren't committed. The clean tables are, so the analysis reproduces without
+rebuilding anything — run `sql/00_create_clean_tables.sql` and then `sql/04_analysis.sql`.
 
 ## The report
 
@@ -255,6 +266,11 @@ docs/
   CHANGES.md
 reference/
   cleaning_in_sql.sql         the same cleaning written in SQL, for comparison
+provenance/
+  dataset_prompt.md           the specification the data was generated from
+  01_generate_dataset.py      the generator, SEED = 300300
+  Issue_Manifest.csv          every injected defect and its expected value
+  Data_Dictionary.xlsx        column types, keys, business meaning
 ```
 
 SQL does the raw validation and the analysis; counting defects across seven staging
