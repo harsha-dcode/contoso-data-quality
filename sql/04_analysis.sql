@@ -113,6 +113,7 @@ ORDER  BY Yr;
       2024   51.25   14.43   19842   +35.9  +1.52
       2025   62.10   13.59   24270   +21.2  -0.83
 
+    Hypothesis in the simulated scenario: margin is declining.
     This is where my plan turned out to be wrong. I had written the thesis
     as "margin is declining" and set out to confirm it. Revenue grew 141%,
     but margin ends HIGHER than it started (13.45 -> 13.59). It is flat
@@ -229,14 +230,31 @@ SELECT Rnk, ProductName,
        CAST(100.0*CumLoss/TotalLoss AS DECIMAL(5,1)) AS CumulativeLossPct
 FROM   losers
 ORDER  BY Rnk;
-/*  Result: Technology has 267 SKUs. 34 lose money in total. The worst 12
-    of those reach 82% of all net Technology product losses.
+/*  Result: Technology has 267 SKUs. 34 lose money in total (net loss
+    Rs 1.16 Cr). Worst 12 (revenue and loss in Rs lakh):
+
+      Rnk  ProductName                    Revenue   Loss  Cumulative%
+        1  Asus Tablet Duo 489              192.2   27.2     23.5
+        2  Asus Tablet Pro 881              294.5   15.9     37.2
+        3  Xiaomi Monitor Pro 858           160.6    8.1     44.2
+        4  Xiaomi Laptop Edge 957            52.1    7.9     51.0
+        5  Asus Laptop Edge 404              41.3    7.9     57.8
+        6  Asus Monitor Max 897             102.9    7.0     63.9
+        7  Asus Printer Duo 585              96.2    4.1     67.5
+        8  Xiaomi Networking Ultra 429       25.2    3.9     70.8
+        9  HP Monitor Prime 142              84.5    3.5     73.8
+       10  Dell Monitor Core 888            466.7    3.4     76.7
+       11  Samsung Tablet Pro 524            66.6    3.1     79.3
+       12  Acer Networking Duo 556           28.0    3.0     82.0
+
+    The 82% is a share of the net loss of those 34 products only. Measured
+    on line-level losses, the same 12 hold 54.6% of Technology loss (Q16).
 
     Note the denominator: this is the loss of products that are
     loss-making OVERALL, not the line-level loss in Q4. A product can be
     profitable in total and still carry losing lines.
 
-    12 products out of 1,400. I had assumed a category-wide pricing problem
+    12 products out of 267. I had assumed a category-wide pricing problem
     before running this, and the answer turned R2 into a SKU review rather
     than a pricing restructure.                                          */
 
@@ -280,7 +298,7 @@ ORDER  BY DiscountBand;
     54,933 lines at 8.3% margin.
 
     Why: Technology is NEVER discounted above 20% in this data (see the
-    Simpson's paradox query at the end). Its losses can only come from
+    mix-effect query at the end). Its losses can only come from
     routine 10-20% discounts on thin markup. Deep discounts fail far more
     often but happen only in Accessories, Office Supplies, Furniture and
     Appliances, where the margin can absorb more of them.
@@ -367,7 +385,10 @@ ORDER  BY Yr;
       Marketplace gap 6.0 pts on Rs 10.70 Cr     = Rs 0.64 Cr / year
       Technology 10-20% band loss, 2025 only     = Rs 0.67 Cr / year
 
-    The four-year cumulative versions (Rs 1.77 Cr, Rs 1.73 Cr, Rs 1.90 Cr)
+    The Technology figure is the loss on that cell, not what a discount
+    cap would recover; Q16 sizes the cap itself.
+
+    Four-year cumulative versions of gap and loss (Rs 1.73 Cr, Rs 1.90 Cr)
     are real, but they are history, not a forward estimate. Label which
     one is meant, every time.                                            */
 
@@ -694,7 +715,7 @@ FROM   sales_net;
 
 
 /* =====================================================================
-   BONUS  —  SIMPSON'S PARADOX CHECK   (feeds the statistics section)
+   BONUS  —  MIX EFFECT CHECK   (feeds the statistics section)
    ===================================================================== */
 SELECT p.Category, f.DiscountBand,
        COUNT(*) AS Lines,
@@ -704,19 +725,224 @@ JOIN   dim_product p ON p.ProductID = f.ProductID
 WHERE  p.Category <> 'Unknown'
 GROUP  BY p.Category, f.DiscountBand
 ORDER  BY p.Category, f.DiscountBand;
-/*  WITHIN every category, margin falls monotonically as discount deepens
+/*  WITHIN every named category, margin falls as discount deepens
     (Accessories 37.7 -> 35.4 -> 29.7 -> 22.0 -> 11.3).
 
     But look at the ALL-CATEGORY table in Q6: the 20-30% band (8.4%) is
-    slightly ABOVE the 10-20% band (8.3%). In aggregate, a deeper
-    discount looks like it does no harm.
+    slightly ABOVE the 10-20% band (8.3%). In aggregate, going one band
+    deeper looks like it does no harm.
 
     WHY: the bands contain different categories. Technology appears only
     in 0%, 0-10% and 10-20% - it is never discounted deeper. Furniture
     and Appliances stop at 30%. The 20-30% and 30-40% bands are made up
     of higher-margin categories, so their averages are propped up by mix.
-    That is a MIX EFFECT / Simpson's paradox: the aggregate and the
-    segments tell opposite stories.                                   */
+    That is a MIX EFFECT: the aggregate understates what happens inside
+    each category.                                   */
+
+
+/* =====================================================================
+   Q16  -  SIZING THE RECOMMENDATIONS
+   Every rupee figure quoted for R1, R2 and R3 comes from here.
+   R1 rule: Technology SKUs with list margin below 15%, any line discounted
+   above 10% is re-priced at 10%. Assumes the same units still sell.
+   ===================================================================== */
+
+-- Technology list margin (Insight 1)
+SELECT DISTINCT
+       CAST(PERCENTILE_CONT(0.5) WITHIN GROUP
+            (ORDER BY 100.0 * (ListPrice - StandardCost) / ListPrice) OVER ()
+            AS DECIMAL(5,1))                                      AS MedianListMarginPct
+FROM   dim_product
+WHERE  Category = 'Technology';
+
+-- Average discount on the headline cell (Insight 1)
+SELECT CAST(100.0 * (1 - SUM(f.SalesAmount) / SUM(f.Quantity * f.UnitPrice))
+            AS DECIMAL(5,1))                                      AS CellAvgDiscountPct
+FROM   sales_net f
+JOIN   dim_product p ON p.ProductID = f.ProductID
+WHERE  p.Category = 'Technology' AND f.DiscountBand = '10-20%';
+
+-- The 12 worst SKUs: net loss and line-level loss
+WITH sku AS (
+    SELECT f.ProductID,
+           SUM(f.ProfitAmount) AS Profit,
+           SUM(CASE WHEN f.ProfitAmount < 0 THEN -f.ProfitAmount ELSE 0 END) AS LineLoss
+    FROM   sales_net f
+    JOIN   dim_product p ON p.ProductID = f.ProductID
+    WHERE  p.Category = 'Technology'
+    GROUP  BY f.ProductID
+),
+ranked AS (
+    SELECT *, ROW_NUMBER() OVER (ORDER BY Profit) AS Rnk,
+           SUM(LineLoss) OVER () AS TechLineLoss
+    FROM   sku
+)
+SELECT CAST(-SUM(Profit)/10000000.0 AS DECIMAL(10,2))             AS Top12NetLoss_Cr,
+       CAST(SUM(LineLoss)/10000000.0 AS DECIMAL(10,2))            AS Top12LineLoss_Cr,
+       CAST(100.0*SUM(LineLoss)/MAX(TechLineLoss) AS DECIMAL(5,1)) AS PctOfTechLineLoss
+FROM   ranked
+WHERE  Rnk <= 12;
+
+-- R1, R3 and R3 without the lines R1 already covers
+WITH base AS (
+    SELECT f.SalesAmount, f.ProfitAmount, c.Channel,
+           CASE WHEN p.Category = 'Technology'
+                 AND (p.ListPrice - p.StandardCost) / p.ListPrice < 0.15
+                 AND f.DiscountPercent > 0.10
+                THEN 1 ELSE 0 END                                 AS InR1,
+           f.Quantity * f.UnitPrice * 0.90 - f.CostAmount         AS ProfitAtCap
+    FROM   sales_net f
+    JOIN   dim_product p ON p.ProductID = f.ProductID
+    JOIN   dim_channel c ON c.ChannelID = f.ChannelID
+    WHERE  YEAR(f.OrderDate) = 2025
+),
+agg AS (
+    SELECT SUM(InR1)                                                        AS R1Lines,
+           SUM(CASE WHEN InR1=1 THEN ProfitAmount END)                      AS R1ProfitNow,
+           SUM(CASE WHEN InR1=1 THEN ProfitAtCap - ProfitAmount END)        AS R1Gain,
+           SUM(CASE WHEN Channel='Marketplace' THEN SalesAmount END)        AS MpSales,
+           SUM(CASE WHEN Channel='Marketplace' THEN ProfitAmount END)       AS MpProfit,
+           SUM(CASE WHEN Channel='Website' THEN SalesAmount END)            AS WebSales,
+           SUM(CASE WHEN Channel='Website' THEN ProfitAmount END)           AS WebProfit,
+           SUM(CASE WHEN Channel='Marketplace' AND InR1=0 THEN SalesAmount END)  AS MpSalesX,
+           SUM(CASE WHEN Channel='Marketplace' AND InR1=0 THEN ProfitAmount END) AS MpProfitX,
+           SUM(CASE WHEN Channel='Website' AND InR1=0 THEN SalesAmount END)      AS WebSalesX,
+           SUM(CASE WHEN Channel='Website' AND InR1=0 THEN ProfitAmount END)     AS WebProfitX
+    FROM   base
+)
+SELECT R1Lines,
+       CAST(R1ProfitNow/10000000.0 AS DECIMAL(10,2))              AS R1ProfitNow_Cr,
+       CAST(R1Gain/10000000.0 AS DECIMAL(10,2))                   AS R1Gain_Cr,
+       CAST((WebProfit/WebSales - MpProfit/MpSales)*MpSales/10000000.0
+            AS DECIMAL(10,2))                                     AS R3Alone_Cr,
+       CAST((WebProfitX/WebSalesX - MpProfitX/MpSalesX)*MpSalesX/10000000.0
+            AS DECIMAL(10,2))                                     AS R3AfterR1_Cr
+FROM   agg;
+/*  Result:
+      MedianListMarginPct  21.1
+      CellAvgDiscountPct   16.1
+      Top 12 SKUs          net loss 0.95 Cr | line loss 1.17 Cr | 54.6% of Technology line loss
+      2025                 R1 lines 1136 | profit now -0.43 Cr | R1 gain 0.39 Cr
+                           R3 alone 0.64 Cr | R3 after R1 0.55 Cr
+    Combined ceiling = 0.39 + 0.55 = Rs 0.94 Cr per year.
+
+    An earlier version quoted Rs 0.67 Cr for R1. That is the whole 2025 loss
+    on Technology 10-20% lines, not what the R1 rule would recover.        */
+
+
+/* =====================================================================
+   Q17  -  DO THE FLAGGED ROWS CHANGE THE ANSWER?
+   ===================================================================== */
+-- Are the flagged completed lines loss-making?
+SELECT SUM(CASE WHEN ProfitAmount < 0 THEN 1 ELSE 0 END)          AS FlaggedLossLines,
+       COUNT(*)                                                   AS FlaggedLines,
+       CAST(SUM(CASE WHEN ProfitAmount < 0 THEN -ProfitAmount ELSE 0 END)
+            /100000.0 AS DECIMAL(10,2))                           AS FlaggedLoss_Lakh
+FROM   sales_net
+WHERE  FailsPricingRule = 1 OR FailsProfitRule = 1;
+/*  Result: 69 of 979 flagged lines lose money, Rs 0.89 lakh in total.
+    Removing flagged lines therefore changes the revenue base and margin,
+    but hardly the loss: 2.594 Cr to 2.585 Cr (quote three decimals). Revenue on loss-making
+    lines goes from 18.39% to 18.63%.                                    */
+
+-- Margin by year and channel, with and without flagged lines
+SELECT YEAR(f.OrderDate) AS Yr, c.Channel,
+       CAST(100.0*SUM(f.ProfitAmount)/SUM(f.SalesAmount) AS DECIMAL(6,2)) AS MarginAll,
+       CAST(100.0*SUM(CASE WHEN f.FailsPricingRule=0 AND f.FailsProfitRule=0 THEN f.ProfitAmount END)
+            /SUM(CASE WHEN f.FailsPricingRule=0 AND f.FailsProfitRule=0 THEN f.SalesAmount END) AS DECIMAL(6,2)) AS MarginWithout
+FROM sales_net f JOIN dim_channel c ON c.ChannelID=f.ChannelID
+GROUP BY CUBE(YEAR(f.OrderDate), c.Channel)
+ORDER BY Yr, c.Channel;
+
+/*  Overall 13.67 -> 12.91. Marketplace 9.69 -> 8.85, Website 15.15 -> 14.46.
+    By year: 12.89, 12.30, 13.30, 12.95.                                  */
+
+-- R1 and R3 on 2025, with and without flagged
+WITH base AS (
+    SELECT b.Basis, f.SalesAmount, f.ProfitAmount, c.Channel,
+           CASE WHEN p.Category='Technology' AND (p.ListPrice-p.StandardCost)/p.ListPrice < 0.15
+                 AND f.DiscountPercent > 0.10 THEN 1 ELSE 0 END AS InR1,
+           f.Quantity*f.UnitPrice*0.90 - f.CostAmount AS ProfitAtCap
+    FROM sales_net f
+    JOIN dim_product p ON p.ProductID=f.ProductID
+    JOIN dim_channel c ON c.ChannelID=f.ChannelID
+    JOIN (SELECT 'all' AS Basis UNION ALL SELECT 'without' AS Basis) b
+      ON b.Basis = 'all' OR (f.FailsPricingRule=0 AND f.FailsProfitRule=0)
+    WHERE YEAR(f.OrderDate)=2025
+),
+agg AS (
+    SELECT Basis,
+      SUM(CASE WHEN InR1=1 THEN ProfitAtCap-ProfitAmount END) AS R1,
+      SUM(CASE WHEN Channel='Marketplace' THEN SalesAmount END) AS MS,
+      SUM(CASE WHEN Channel='Marketplace' THEN ProfitAmount END) AS MP,
+      SUM(CASE WHEN Channel='Website' THEN SalesAmount END) AS WS,
+      SUM(CASE WHEN Channel='Website' THEN ProfitAmount END) AS WP,
+      SUM(CASE WHEN Channel='Marketplace' AND InR1=0 THEN SalesAmount END) AS MSx,
+      SUM(CASE WHEN Channel='Marketplace' AND InR1=0 THEN ProfitAmount END) AS MPx,
+      SUM(CASE WHEN Channel='Website' AND InR1=0 THEN SalesAmount END) AS WSx,
+      SUM(CASE WHEN Channel='Website' AND InR1=0 THEN ProfitAmount END) AS WPx
+    FROM base GROUP BY Basis
+)
+SELECT Basis,
+  CAST(R1/1e7 AS DECIMAL(8,4)) AS R1_Cr,
+  CAST(MS/1e7 AS DECIMAL(8,4)) AS MpRev_Cr,
+  CAST(100*(WP/WS-MP/MS) AS DECIMAL(6,2)) AS Gap,
+  CAST((WP/WS-MP/MS)*MS/1e7 AS DECIMAL(8,4)) AS R3Alone,
+  CAST((WPx/WSx-MPx/MSx)*MSx/1e7 AS DECIMAL(8,4)) AS R3AfterR1,
+  CAST((R1+(WPx/WSx-MPx/MSx)*MSx)/1e7 AS DECIMAL(8,4)) AS Combined
+FROM agg;
+
+/*  all:     R1 0.39 | gap 5.96 | R3 after R1 0.55 | combined 0.94
+    without: R1 0.45 | gap 5.82 | R3 after R1 0.55 | combined 1.00        */
+
+-- LossFlag rebuilt from Sales - Cost
+SELECT SUM(CASE WHEN LossFlag <> CASE WHEN SalesAmount-CostAmount<0 THEN 1 ELSE 0 END THEN 1 ELSE 0 END) AS FlagsThatDiffer_AllRows,
+       SUM(CASE WHEN FailsProfitRule=1 AND LossFlag <> CASE WHEN SalesAmount-CostAmount<0 THEN 1 ELSE 0 END THEN 1 ELSE 0 END) AS Differ_ProfitBreaches,
+       COUNT(*) AS RowsChecked
+FROM fact_sales;
+/*  Result: 0 rows differ, out of 157,108.                                */
+
+-- Size of the breaches in rupees, all 1,049 flagged rows
+SELECT CAST(SUM(CASE WHEN FailsPricingRule=1
+                     THEN ABS(SalesAmount - Quantity*UnitPrice*(1-DiscountPercent))
+                     ELSE 0 END)/10000000.0 AS DECIMAL(10,2))     AS PricingGap_Cr,
+       CAST(SUM(CASE WHEN FailsProfitRule=1
+                     THEN ABS(SalesAmount - CostAmount - ProfitAmount)
+                     ELSE 0 END)/100000.0 AS DECIMAL(10,2))       AS ProfitGap_Lakh
+FROM   fact_sales;
+/*  Result: pricing gap Rs 1.91 Cr (700 rows) | profit gap Rs 0.80 lakh (349 rows).
+    LossFlag is built on ProfitAmount, which is wrong somewhere on those 349.
+    Rebuilding it from SalesAmount - CostAmount changes no row's flag.     */
+
+WITH x AS (
+    SELECT f.SalesAmount, f.ProfitAmount,
+           CASE WHEN f.FailsPricingRule=1 OR f.FailsProfitRule=1 THEN 1 ELSE 0 END AS Flagged,
+           CASE WHEN f.ProfitAmount < 0 THEN -f.ProfitAmount ELSE 0 END            AS Loss,
+           CASE WHEN p.Category='Technology' AND f.DiscountBand='10-20%'
+                 AND f.ProfitAmount < 0 THEN -f.ProfitAmount ELSE 0 END            AS CellLoss
+    FROM   sales_net f
+    JOIN   dim_product p ON p.ProductID = f.ProductID
+)
+SELECT 'all net lines'                                            AS Basis,
+       COUNT(*)                                                   AS Lines,
+       CAST(SUM(SalesAmount)/10000000.0 AS DECIMAL(10,2))         AS Revenue_Cr,
+       CAST(100.0*SUM(ProfitAmount)/SUM(SalesAmount) AS DECIMAL(5,2)) AS MarginPct,
+       CAST(SUM(Loss)/10000000.0 AS DECIMAL(10,2))                AS Loss_Cr,
+       CAST(100.0*SUM(CellLoss)/SUM(Loss) AS DECIMAL(5,1))        AS CellSharePct
+FROM   x
+UNION  ALL
+SELECT 'without flagged', COUNT(*),
+       CAST(SUM(SalesAmount)/10000000.0 AS DECIMAL(10,2)),
+       CAST(100.0*SUM(ProfitAmount)/SUM(SalesAmount) AS DECIMAL(5,2)),
+       CAST(SUM(Loss)/10000000.0 AS DECIMAL(10,2)),
+       CAST(100.0*SUM(CellLoss)/SUM(Loss) AS DECIMAL(5,1))
+FROM   x
+WHERE  Flagged = 0;
+/*  Result:
+      all net lines     146,055   176.85   13.67   2.59   73.2
+      without flagged   145,076   174.00   12.91   2.59   73.2
+    The headline share does not move. Overall margin does, by 0.76 points,
+    so quote margin as 13.7% with that caveat.                           */
 
 
 /* =====================================================================

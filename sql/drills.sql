@@ -44,7 +44,7 @@ GO
 
    CHECK
      267 Technology SKUs. 34 lose money. The worst 12 reach ~82%
-     cumulative loss.
+     of those 34 products' net loss.
    ===================================================================== */
 
 -- write it here

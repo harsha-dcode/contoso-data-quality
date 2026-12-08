@@ -388,13 +388,13 @@ SELECT
 FROM stg_Fact_Sales;
 /*  Result:  724 | 349 | 12 | 17425 | 157116
 
-    724 breach the pricing rule and 349 breach the profit rule. Some rows
-    breach both, so the union is 1,073 distinct rows — 0.68% of the raw
+    724 breach the pricing rule and 349 breach the profit rule. No row
+    breaches both, so the union is 1,073 distinct rows — 0.68% of the raw
     table, meaning 99.32% reconciles on both rules.
 
-    That is the only reconciliation figure I quote. After Step 7 drops 24
-    rows the clean table shows 700 + 349 = 1,049 distinct breaches out of
-    157,092, which is 99.33%. The 0.01 difference is the excluded rows.
+    Cleaning excludes 8 credit notes and recovers 16 rows, so the clean
+    table shows 700 + 349 = 1,049 breaches out of 157,108, which is 99.33%.
+    99.33% is the figure I quote.
     Earlier I had 99.55% in one file and 99.32% in another — 99.55% is the
     pricing rule alone, which is the kinder number and the wrong one.
 
@@ -461,6 +461,9 @@ ORDER  BY Lines DESC;
         RETURNED      6,219     8.50    1.20
         CANCELLED     4,834     6.02    1.06
 
+    COMPLETED is 146,063 here and 146,055 in the analysis. The difference is
+    the 8 negative-quantity credit notes that cleaning excludes.
+
     Cancelled orders carry Rs 6.02 Cr of revenue and Rs 1.06 Cr of PROFIT.
     An order that was cancelled earned nothing, so neither number can be
     real. Every money metric in sql/04_analysis.sql therefore uses Completed
@@ -479,7 +482,7 @@ WITH log_rows AS (
            SUM(CASE WHEN TRY_CAST(ShippingDays AS INT) IS NULL THEN 1 ELSE 0 END) AS Rows
     FROM stg_Fact_Sales
     UNION ALL
-    SELECT 'Fact_Sales','OrderDate','Non-ISO date format (4 shapes)',
+    SELECT 'Fact_Sales','OrderDate','Non-ISO date format (4 formats)',
            SUM(CASE WHEN OrderDate NOT LIKE '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' THEN 1 ELSE 0 END)
     FROM stg_Fact_Sales
     UNION ALL

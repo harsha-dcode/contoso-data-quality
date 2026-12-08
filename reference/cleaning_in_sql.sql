@@ -1,5 +1,8 @@
 /* =====================================================================
    reference/cleaning_in_sql.sql   —   WORKFLOW STEP 7 : CLEAN AND TRANSFORM
+   SUPERSEDED, kept for comparison only. This version excludes 24 rows
+   (157,092 left). The pipeline in notebooks/03_cleaning.ipynb excludes 8
+   and recovers 16 (157,108 left). Counts below describe this file only.
    Contoso Profitability
    ---------------------------------------------------------------------
    Step 6 counted what was broken. This file decides what to do about

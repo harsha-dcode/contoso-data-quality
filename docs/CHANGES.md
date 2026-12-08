@@ -49,3 +49,21 @@ These are unchanged: the loss-line rate (11.1%), revenue at risk (18.4%), 99.33%
 ## A finding worth adding to the write-up
 
 Technology is never discounted above 20% in this data. Its losses can only come from routine 10–20% discounts, so a cap on deep discounts would not touch a single Technology line. This makes the case for R2 sharper than the band table alone.
+
+## Revision 3 (December 2026), after an external review
+
+| Item | Before | After |
+|---|---|---|
+| Lines behind the 73.2% share | 54,933 (all categories) | 10,331 (Technology only) |
+| Margin of that cell in the README | 4.8% | 4.6% |
+| "12 SKUs, 82% of Technology loss" | share of all Technology loss | 82% of 34 products' net loss; 54.6% of line-level loss |
+| Net loss of the 12 products | ₹1.75 Cr | ₹0.95 Cr |
+| R1 annual value | ₹0.67 Cr (the whole loss on the cell) | ₹0.39 Cr (what the stated cap recovers) |
+| R3 annual value | ₹0.64 Cr, called independent | ₹0.55 Cr after removing overlap with R1 |
+| Combined ceiling | ₹1.31 Cr | ₹0.94 Cr |
+| Growth wording | "tripled" | 2.4 times |
+| "Simpson's paradox" | | "mix effect"; nothing reverses |
+| Bootstrap | lines, 400 draws, loss-line rate | orders, 2,000 draws, 73.2% share |
+| Column contract check | skipped (wrong path) | runs |
+| SQL Server write from the notebook | claimed, never ran | removed |
+| "Four report pages" in the README | claimed | the .pbix has one empty page |

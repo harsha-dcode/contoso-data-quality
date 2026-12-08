@@ -366,8 +366,8 @@ CALCULATE ( SUM ( fact_sales[SalesAmount] ),
 > A stakeholder who discovers a hidden assumption stops trusting the whole
 > report; one who reads it in your subtitle trusts everything else more.
 >
-> **Anchor:** capping Technology at 10% is worth **₹0.67 Cr/year** at the 2025
-> run-rate. `Revenue Affected` sizes the exposure — how much revenue the cap
+> **Anchor:** capping the low-list-margin Technology products at 10% is worth up to
+> **₹0.39 Cr/year** on 2025 data (`sql/04_analysis.sql` Q16). `Revenue Affected` sizes the exposure — how much revenue the cap
 > actually touches.
 
 ---

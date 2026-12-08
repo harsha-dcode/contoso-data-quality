@@ -4,9 +4,9 @@
 
 ```
 01_validation.sql    SQL     count defects on raw stg_ tables
-02_cleaning.ipynb    pandas  clean → data/clean/ + SQL Server
+02_cleaning.ipynb    pandas  clean → data/clean/
 03_analysis.sql      SQL     Q1–Q15
-04_statistics.ipynb  pandas  Simpson's, confounders, bootstrap
+04_statistics.ipynb  pandas  mix effect, confounders, bootstrap
 07 (this file)       Power BI ← model · DAX · RLS · report
 ```
 
@@ -220,7 +220,7 @@ Title: *"80% of losses come from routine 10–20% discounts, not deep ones"*
 
 - Category loss Pareto — columns + cumulative % line *(Technology 82.6%)*
 - **Scatter:** Revenue (X) vs Margin % (Y) per product, bubble = units. Loss-making SKUs sit bottom-right
-- Table of the 12 worst Technology SKUs *(82% of that category's loss)*
+- Table of the 12 worst Technology SKUs *(82% of the net loss of the 34 loss-making products)*
 - **Max discount by category** — a small bar chart showing Technology capped at 20%. It's the fact that proves a deep-discount policy couldn't help
 - Drill-through target: product detail
 
@@ -243,7 +243,7 @@ Cards: **Margin Recovered** · **Revenue Affected** · **Simulated Margin %**
 > a forecast."* A stakeholder who finds a hidden assumption stops trusting the
 > whole report; one who reads it in your subtitle trusts everything else more.
 
-Anchor it: R1 is worth **₹0.67 Cr/year** at the 2025 run-rate.
+Anchor it: R1 is worth up to **₹0.39 Cr/year** on 2025 data (`sql/04_analysis.sql` Q16).
 
 ## Every page
 
