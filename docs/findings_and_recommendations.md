@@ -18,7 +18,7 @@ Contoso India, 2022-2025. Synthetic data. All money figures are on completed ord
 Revenue grew 2.4 times. Margin did not improve with it. Over four years loss-making lines
 lost ₹2.59 Cr, on 18.4% of revenue.
 
-**Flagged lines.** 979 completed lines fail a money rule. Only 69 of them are loss-making
+**Flagged lines.** 1,049 lines fail a money rule, and 979 of them are completed orders. Only 69 of them are loss-making
 (of 16,161 loss lines), so removing all 979 barely moves loss: ₹2.594 Cr becomes
 ₹2.585 Cr. It does move the base: the share of revenue on loss-making lines goes
 from 18.39% to 18.63%, and margin from 13.67% to 12.91% (Q17).
@@ -64,8 +64,10 @@ the data was made.
 | 11 | Samsung Tablet Pro 524 | 66.6 | 3.1 | 79.3% |
 | 12 | Acer Networking Duo 556 | 28.0 | 3.0 | 82.0% |
 
-The 82% is a share of those 34 products' net loss (₹0.95 Cr of ₹1.16 Cr). Counting every
-loss-making Technology line instead, the same 12 products hold ₹1.17 Cr, or 54.6%.
+The worst 12 lose ₹0.95 Cr net, which is 82% of the 34 products' net loss of ₹1.16 Cr.
+
+A different measure counts only loss-making lines. On that basis the same 12 products lose
+₹1.17 Cr, which is 54.6% of Technology's ₹2.14 Cr line-level loss.
 
 ## Finding 3: Marketplace earns less in every category
 
@@ -79,7 +81,8 @@ loss-making Technology line instead, the same 12 products hold ₹1.17 Cr, or 54
 | **All** | **9.7%** | **15.1%** |
 | All, without flagged lines | 8.9% | 14.5% |
 
-Without the flagged lines, Marketplace still trails in all five categories.
+All figures in this table cover the four years 2022-2025. Without the flagged lines,
+Marketplace still trails in all five categories.
 
 Technology is about 63% of revenue in both channels, so product mix does not explain the
 gap. Commission is the likely reason, but the data does not itemise it. The generator adds

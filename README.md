@@ -19,7 +19,7 @@ All figures are on completed orders.
 | # | Result | Evidence |
 |---|---|---|
 | 1 | Technology lines discounted 10-20% hold **73.2%** of all loss: 10,331 lines, ₹1.90 Cr of ₹2.59 Cr, at 4.6% margin | `04_analysis.sql` Q7b |
-| 2 | 34 of 267 Technology products lose money overall. The worst 12 hold **82% of those 34 products' net loss** (₹0.95 Cr), or 54.6% of Technology's line-level loss | Q5, Q16 |
+| 2 | 34 of 267 Technology products lose money overall. The worst 12 lose ₹0.95 Cr net, which is **82% of those 34 products' net loss**. Their loss-making lines total ₹1.17 Cr, which is 54.6% of Technology's ₹2.14 Cr line-level loss | Q5, Q16 |
 | 3 | Marketplace margin is **9.7%** against Website's 15.1%, and it trails in all five categories | Q8 |
 
 Context: revenue grew 141% (2.4 times) from 2022 to 2025 while margin stayed between 12.9%
@@ -62,7 +62,7 @@ Defects were counted on the raw data first (`sql/02_validation.sql`), then handl
 | Issue | Rows | Decision |
 |---|---:|---|
 | `ShippingDays` placeholders, 7 forms | 4,713 | null, with an `IsShippingKnown` flag |
-| Dates in 5 formats | 1,571 non-ISO | parse each format |
+| Dates in 5 formats: ISO, `dd/mm/yyyy`, `mm/dd/yyyy`, `dd-MMM-yyyy`, `yyyy/mm/dd` | 1,571 non-ISO | parse each format |
 | Missing `PaymentMethod` | 1,571 | null |
 | `Quantity = 0`, `DiscountPercent > 1` | 16 | recovered from the money columns |
 | Negative-quantity credit notes | 8 | excluded |
@@ -72,9 +72,9 @@ Defects were counted on the raw data first (`sql/02_validation.sql`), then handl
 | `ReturnFlag` contradicts `OrderStatus` | 12 | `OrderStatus` is trusted; no metric reads `ReturnFlag` |
 
 The flagged rows matter for one figure: without them margin is 12.91% instead of 13.67%.
-Only 69 of the 979 flagged completed lines are loss-making, so loss value moves only from
-₹2.594 Cr to ₹2.585 Cr and the 73.2% share does not change. Marketplace margin is 8.9%
-against Website's 14.5% without them, and the combined ceiling is ₹1.00 Cr instead of ₹0.94 Cr. The profit-rule breaches do not flip any loss flag (Q17).
+979 of the 1,049 are completed orders. Only 69 of those are loss-making, so loss value moves only from
+₹2.594 Cr to ₹2.585 Cr and the 73.2% share does not change. Over the same four years, Marketplace margin is 8.9%
+against Website's 14.5% without them (9.7% against 15.1% with them), and the combined ceiling is ₹1.00 Cr instead of ₹0.94 Cr. The profit-rule breaches do not flip any loss flag (Q17).
 
 ## Running it
 
