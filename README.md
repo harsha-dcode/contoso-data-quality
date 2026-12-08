@@ -18,7 +18,7 @@ All figures are on completed orders.
 
 | # | Result | Evidence |
 |---|---|---|
-| 1 | Technology lines discounted 10-20% hold **73.2%** of all loss: 10,331 lines, ₹1.90 Cr of ₹2.59 Cr, at 4.6% margin | `04_analysis.sql` Q7b |
+| 1 | Technology lines discounted 10-20% hold **73.2%** of all loss: 10,331 lines, ₹1.90 Cr (rounded) of ₹2.59 Cr (rounded), at 4.6% margin | `04_analysis.sql` Q7b |
 | 2 | 34 of 267 Technology products lose money overall. The worst 12 lose ₹0.95 Cr net, which is **82% of those 34 products' net loss**. Their loss-making lines total ₹1.17 Cr, which is 54.6% of Technology's ₹2.14 Cr line-level loss | Q5, Q16 |
 | 3 | Marketplace margin is **9.7%** against Website's 15.1%, and it trails in all five categories | Q8 |
 

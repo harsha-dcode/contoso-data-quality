@@ -845,6 +845,19 @@ WHERE  FailsPricingRule = 1 OR FailsProfitRule = 1;
     but hardly the loss: 2.594 Cr to 2.585 Cr (quote three decimals). Revenue on loss-making
     lines goes from 18.39% to 18.63%.                                    */
 
+-- Headline share (Technology, 10-20% band) with and without flagged lines
+SELECT b.Basis,
+       CAST(SUM(CASE WHEN p.Category='Technology' AND f.DiscountBand='10-20%' THEN -f.ProfitAmount ELSE 0 END)/10000000.0 AS DECIMAL(10,4)) AS CellLoss_Cr,
+       CAST(SUM(-f.ProfitAmount)/10000000.0 AS DECIMAL(10,4)) AS AllLoss_Cr,
+       CAST(100.0*SUM(CASE WHEN p.Category='Technology' AND f.DiscountBand='10-20%' THEN -f.ProfitAmount ELSE 0 END)
+            /SUM(-f.ProfitAmount) AS DECIMAL(6,3)) AS SharePct
+FROM (VALUES ('All lines'),('Without flagged')) b(Basis)
+JOIN sales_net f ON f.LossFlag=1 AND (b.Basis='All lines' OR (f.FailsPricingRule=0 AND f.FailsProfitRule=0))
+JOIN dim_product p ON p.ProductID=f.ProductID
+GROUP BY b.Basis;
+/*  Result: 1.8996 of 2.5943 = 73.22%; without flagged 1.8926 of 2.5854 = 73.20%.
+    Dividing the two-decimal figures (1.90 / 2.59) gives 73.4, which is rounding. */
+
 -- Margin by year and channel, with and without flagged lines
 SELECT YEAR(f.OrderDate) AS Yr, c.Channel,
        CAST(100.0*SUM(f.ProfitAmount)/SUM(f.SalesAmount) AS DECIMAL(6,2)) AS MarginAll,
