@@ -18,8 +18,7 @@ Contoso India, 2022-2025. Synthetic data. All money figures are on completed ord
 Revenue grew 2.4 times. Margin did not improve with it. Over four years loss-making lines
 lost ₹2.59 Cr, on 18.4% of revenue.
 
-**Flagged lines.** 1,049 lines fail a money rule, and 979 of them are completed orders. Only 69 of them are loss-making
-(of 16,161 loss lines), so removing all 979 barely moves loss: ₹2.594 Cr becomes
+**Flagged lines.** 1,049 lines fail a money rule, and 979 of them are completed orders. Only 69 of them are loss-making, so removing all 979 barely moves loss: ₹2.594 Cr becomes
 ₹2.585 Cr. It does move the base: the share of revenue on loss-making lines goes
 from 18.39% to 18.63%, and margin from 13.67% to 12.91% (Q17).
 
@@ -131,7 +130,6 @@ The targets are **illustrative**. No query or benchmark sets them.
 | Metric | Now | Illustrative target |
 |---|---:|---:|
 | Overall margin, 2025 | 13.59% | 15% |
-| Technology margin, 2025 | 9.90% | 12.5% |
 | Marketplace margin, 2025 | 8.9% | 14.9% (Website's level, the full gap R3 assumes) |
 | Revenue on loss-making lines, 4-year | 18.4% | under 14% |
 
@@ -143,7 +141,7 @@ The targets are **illustrative**. No query or benchmark sets them.
 - Anything from the flat loss-line rate (11.0-11.1% every year), which is a generator
   artefact.
 - A settled overall margin: 1,049 lines fail a money rule. Excluding the 979 completed ones
-  (60% margin) moves margin from 13.67% to 12.91% and revenue on loss-making lines from
+  moves margin from 13.67% to 12.91% and revenue on loss-making lines from
   18.4% to 18.6%. Loss value moves from ₹2.594 Cr to ₹2.585 Cr. Correcting them instead
   also gives 12.91%, but the data cannot say which value in a flagged line is wrong.
 
