@@ -2,7 +2,7 @@
    sql/04_analysis.sql   —   WORKFLOW STEPS 9 & 10 : THE ANALYSIS
    Contoso Profitability
    ---------------------------------------------------------------------
-   Answers Q1-Q15 in order. Results are recorded under each query as I
+   Answers Q1-Q17 in order. Results are recorded under each query as I
    found them, so anything here can be re-run and checked.
 
    Where I tried a worse version first, I have said so and kept the
@@ -119,7 +119,7 @@ ORDER  BY Yr;
     but margin ends HIGHER than it started (13.45 -> 13.59). It is flat
     and noisy, not falling.
 
-    I rewrote the claim to "margin is structurally capped at ~14% while
+    I rewrote the claim to "margin stayed between 12.9% and 14.4% while
     revenue grew 2.4x", which is both true and a better story - growth is
     not improving the economics at all. Had I presented the original
     version, this table would have contradicted me.
@@ -301,7 +301,7 @@ ORDER  BY DiscountBand;
     mix-effect query at the end). Its losses can only come from
     routine 10-20% discounts on thin markup. Deep discounts fail far more
     often but happen only in Accessories, Office Supplies, Furniture and
-    Appliances, where the margin can absorb more of them.
+    Appliances, never in Technology.
 
     Both columns are in one query because separately I would have read the
     rate, stopped, and recommended capping deep discounts - which addresses
@@ -430,7 +430,7 @@ ORDER  BY Revenue_Cr DESC;
       Mobile App    15,642   34.99 Cr   14.7%   4.56%   4.30 days
       Marketplace   11,911   31.73 Cr    9.7%   5.73%   5.90 days
 
-    Marketplace: 5.5 points below Website on Rs 31.73 Cr of revenue.
+    Marketplace: 5.5 points below Website (15.15 - 9.69 = 5.46) on Rs 31.73 Cr of revenue.
 
     The return rate is per LINE. Per order or per rupee would give
     different numbers; line is used because returns are recorded per line.
@@ -492,8 +492,8 @@ ORDER  BY ReturnRatePct DESC;
 
    Window bias I could not fix: a customer who joined in December 2025 had
    weeks to repeat, not years, so the "1 order" band is inflated. Fixing it
-   properly needs a tenure-matched cohort, which is why Insight 5 is
-   flagged as not actionable yet.
+   properly needs a tenure-matched cohort, which is why no
+   recommendation rests on this yet.
    ===================================================================== */
 WITH per_customer AS (
     SELECT CustomerID,
@@ -747,7 +747,7 @@ ORDER  BY p.Category, f.DiscountBand;
    above 10% is re-priced at 10%. Assumes the same units still sell.
    ===================================================================== */
 
--- Technology list margin (Insight 1)
+-- Technology list margin (Finding 1)
 SELECT DISTINCT
        CAST(PERCENTILE_CONT(0.5) WITHIN GROUP
             (ORDER BY 100.0 * (ListPrice - StandardCost) / ListPrice) OVER ()
@@ -755,7 +755,7 @@ SELECT DISTINCT
 FROM   dim_product
 WHERE  Category = 'Technology';
 
--- Average discount on the headline cell (Insight 1)
+-- Average discount on the headline cell (Finding 1)
 SELECT CAST(100.0 * (1 - SUM(f.SalesAmount) / SUM(f.Quantity * f.UnitPrice))
             AS DECIMAL(5,1))                                      AS CellAvgDiscountPct
 FROM   sales_net f
@@ -906,7 +906,56 @@ SELECT Basis,
 FROM agg;
 
 /*  all:     R1 0.39 | gap 5.96 | R3 after R1 0.55 | combined 0.94
-    without: R1 0.45 | gap 5.82 | R3 after R1 0.55 | combined 1.00        */
+    without: R1 0.45 | gap 5.82 | R3 after R1 0.55 | combined 1.00
+    R3 alone (before removing R1 lines): all 0.64 | without 0.62        */
+
+-- Third scenario: correct the flagged lines instead of keeping or removing them.
+-- Assumption: quantity, price, discount and cost are right. Sales is rebuilt on
+-- pricing breaches, then profit = sales - cost on every flagged line.
+WITH s AS (
+    SELECT f.OrderDate, f.ProductID, f.ChannelID, f.Quantity, f.UnitPrice, f.DiscountPercent,
+           f.DiscountBand, f.CostAmount, f.ProfitAmount, f.FailsPricingRule, f.FailsProfitRule,
+           CASE WHEN f.FailsPricingRule=1
+                THEN ROUND(f.Quantity*f.UnitPrice*(1-f.DiscountPercent), 2)
+                ELSE f.SalesAmount END AS Sales
+    FROM sales_net f
+), fx AS (
+    SELECT s.OrderDate, s.DiscountPercent, s.DiscountBand, s.Quantity, s.UnitPrice, s.CostAmount,
+           s.Sales, p.Category, c.Channel,
+           CASE WHEN s.FailsPricingRule=1 OR s.FailsProfitRule=1
+                THEN s.Sales - s.CostAmount ELSE s.ProfitAmount END AS Profit,
+           CASE WHEN p.Category='Technology' AND (p.ListPrice-p.StandardCost)/p.ListPrice < 0.15
+                 AND s.DiscountPercent > 0.10 AND YEAR(s.OrderDate)=2025 THEN 1 ELSE 0 END AS InR1
+    FROM s
+    JOIN dim_product p ON p.ProductID = s.ProductID
+    JOIN dim_channel c ON c.ChannelID = s.ChannelID
+), agg AS (
+    SELECT SUM(Sales) AS Rev, SUM(Profit) AS Prof,
+           SUM(CASE WHEN Profit<0 THEN -Profit ELSE 0 END) AS Loss,
+           SUM(CASE WHEN Profit<0 AND Category='Technology' AND DiscountBand='10-20%' THEN -Profit ELSE 0 END) AS CellLoss,
+           SUM(CASE WHEN Channel='Marketplace' THEN Profit END) AS MpP4,
+           SUM(CASE WHEN Channel='Marketplace' THEN Sales END)  AS MpS4,
+           SUM(CASE WHEN Channel='Website' THEN Profit END)     AS WebP4,
+           SUM(CASE WHEN Channel='Website' THEN Sales END)      AS WebS4,
+           SUM(CASE WHEN InR1=1 THEN Quantity*UnitPrice*0.90 - CostAmount - Profit ELSE 0 END) AS R1,
+           SUM(CASE WHEN Channel='Marketplace' AND YEAR(OrderDate)=2025 AND InR1=0 THEN Profit END) AS MP,
+           SUM(CASE WHEN Channel='Marketplace' AND YEAR(OrderDate)=2025 AND InR1=0 THEN Sales END)  AS MS,
+           SUM(CASE WHEN Channel='Website' AND YEAR(OrderDate)=2025 AND InR1=0 THEN Profit END)     AS WP,
+           SUM(CASE WHEN Channel='Website' AND YEAR(OrderDate)=2025 AND InR1=0 THEN Sales END)      AS WS
+    FROM fx
+)
+SELECT CAST(100.0*Prof/Rev AS DECIMAL(6,2))                 AS MarginPct,
+       CAST(Loss/1e7 AS DECIMAL(8,4))                       AS Loss_Cr,
+       CAST(100.0*CellLoss/Loss AS DECIMAL(6,2))            AS HeadlineSharePct,
+       CAST(100.0*MpP4/MpS4 AS DECIMAL(6,2))                AS MarketplacePct,
+       CAST(100.0*WebP4/WebS4 AS DECIMAL(6,2))              AS WebsitePct,
+       CAST(R1/1e7 AS DECIMAL(8,4))                         AS R1_Cr,
+       CAST((WP/WS-MP/MS)*MS/1e7 AS DECIMAL(8,4))           AS R3AfterR1_Cr,
+       CAST((R1+(WP/WS-MP/MS)*MS)/1e7 AS DECIMAL(8,4))      AS Combined_Cr
+FROM agg;
+/*  Result: margin 12.91 | loss 2.6030 Cr | headline share 73.22 | Marketplace 8.85,
+    Website 14.46 | R1 0.45 | R3 after R1 0.56 | combined 1.01.
+    The conclusions hold under all three treatments.                      */
 
 -- LossFlag rebuilt from Sales - Cost
 SELECT SUM(CASE WHEN LossFlag <> CASE WHEN SalesAmount-CostAmount<0 THEN 1 ELSE 0 END THEN 1 ELSE 0 END) AS FlagsThatDiffer_AllRows,
@@ -959,6 +1008,6 @@ WHERE  Flagged = 0;
 
 
 /* =====================================================================
-   STEP 10 GATE: every question Q1-Q15 has a number against it.
+   STEP 10 GATE: every question Q1-Q17 has a number against it.
    Write them into docs/findings_and_recommendations.md, ranked by rupees.
    ===================================================================== */

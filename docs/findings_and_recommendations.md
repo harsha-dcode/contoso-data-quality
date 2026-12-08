@@ -23,6 +23,10 @@ lost ₹2.59 Cr, on 18.4% of revenue.
 ₹2.585 Cr. It does move the base: the share of revenue on loss-making lines goes
 from 18.39% to 18.63%, and margin from 13.67% to 12.91% (Q17).
 
+Correcting them instead (assuming quantity, price, discount and cost are right) gives the
+same 12.91% margin, ₹2.603 Cr of loss, a 73.2% headline share, Marketplace 8.85% against
+Website 14.46%, and a combined ceiling of ₹1.01 Cr (Q17).
+
 ## Finding 1: most of the loss is Technology at 10-20% discount
 
 | Discount band, all categories | Lines | Loss rate | Loss value | Share of loss |
@@ -123,12 +127,12 @@ Technology units fall more than 8%.
 
 The targets are **illustrative**. No query or benchmark sets them.
 
-| Metric, 2025 | Now | Illustrative target |
+| Metric | Now | Illustrative target |
 |---|---:|---:|
-| Overall margin | 13.59% | 15% |
-| Technology margin | 9.98% | 12.5% |
-| Marketplace margin | 8.9% | 11.5% |
-| Revenue on loss-making lines | 18.4% (4-year) | under 14% |
+| Overall margin, 2025 | 13.59% | 15% |
+| Technology margin, 2025 | 9.90% | 12.5% |
+| Marketplace margin, 2025 | 8.9% | 14.9% (Website's level, the full gap R3 assumes) |
+| Revenue on loss-making lines, 4-year | 18.4% | under 14% |
 
 ## What this does not show
 
@@ -139,7 +143,8 @@ The targets are **illustrative**. No query or benchmark sets them.
   artefact.
 - A settled overall margin: 1,049 lines fail a money rule. Excluding the 979 completed ones
   (60% margin) moves margin from 13.67% to 12.91% and revenue on loss-making lines from
-  18.4% to 18.6%. Loss value moves from ₹2.594 Cr to ₹2.585 Cr.
+  18.4% to 18.6%. Loss value moves from ₹2.594 Cr to ₹2.585 Cr. Correcting them instead
+  also gives 12.91%, but the data cannot say which value in a flagged line is wrong.
 
 Customer repeat, Pareto, segment and cohort queries are in Q10-Q13. No recommendation
 rests on them, because acquisition cost is not in the data.

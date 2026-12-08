@@ -23,7 +23,8 @@ All figures are on completed orders.
 | 3 | Marketplace margin is **9.7%** against Website's 15.1%, and it trails in all five categories | Q8 |
 
 Context: revenue grew 141% (2.4 times) from 2022 to 2025 while margin stayed between 12.9%
-and 14.4%. 18.4% of revenue sits on loss-making lines.
+and 14.4% (12.3% to 13.3% without the lines that fail a money rule). 18.4% of revenue sits on
+loss-making lines.
 
 **Read this before quoting results 1 and 3.** The data generator caps Technology discounts
 at 20% and adds extra cost to Marketplace orders. Both patterns are built into the data.
@@ -75,6 +76,8 @@ The flagged rows move margins most: overall margin is 12.91% without them instea
 979 of the 1,049 are completed orders. Only 69 of those are loss-making, so loss value moves only from
 ₹2.594 Cr to ₹2.585 Cr and the 73.2% share does not change. Over the same four years, Marketplace margin is 8.9%
 against Website's 14.5% without them (9.7% against 15.1% with them), and the combined ceiling is ₹1.00 Cr instead of ₹0.94 Cr. The profit-rule breaches do not flip any loss flag (Q17).
+Correcting the flagged lines instead of removing them gives the same 12.91% margin and 73.2%
+share, with a ceiling of ₹1.01 Cr.
 
 ## Running it
 

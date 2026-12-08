@@ -183,6 +183,14 @@ ORDER  BY Rows DESC;
     wrong date. That's why I check error counts in Step 7 instead of
     removing errors.                                                      */
 
+-- Proof of the claim above: slash dates that could be read either way
+SELECT COUNT(*) AS SlashDates,
+       SUM(CASE WHEN CAST(LEFT(OrderDate, 2) AS INT) <= 12
+                 AND CAST(SUBSTRING(OrderDate, 4, 2) AS INT) <= 12 THEN 1 ELSE 0 END) AS Ambiguous
+FROM   stg_Fact_Sales
+WHERE  OrderDate LIKE '[0-9][0-9]/[0-9][0-9]/[0-9][0-9][0-9][0-9]';
+/*  Result: 791 slash dates, 0 ambiguous. */
+
 
 /* ---------------------------------------------------------------------
    6.5  Numeric validity
