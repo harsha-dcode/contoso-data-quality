@@ -100,6 +100,9 @@ SELECT 'Dim_Product.Brand',
        COUNT(DISTINCT (Brand + '|') COLLATE Latin1_General_BIN2),
        COUNT(DISTINCT UPPER(LTRIM(RTRIM(Brand))))
 FROM   stg_Dim_Product;
+/*  pandas (03_cleaning) counts one more for PaymentMethod, Gender and Brand:
+    staging holds their blanks as NULL (229, 4 and 1 rows), which
+    COUNT(DISTINCT) skips, while pandas keeps '' as a value.             */
 /*  Result:
         OrderStatus     15 ->  3
         PaymentMethod   36 -> 11

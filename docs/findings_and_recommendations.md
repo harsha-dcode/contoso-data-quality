@@ -24,8 +24,9 @@ lost ₹2.59 Cr, on 18.4% of revenue.
 from 18.39% to 18.63%, and margin from 13.67% to 12.91% (Q17).
 
 Correcting them instead (assuming quantity, price, discount and cost are right) gives the
-same 12.91% margin, ₹2.603 Cr of loss, a 73.2% headline share, Marketplace 8.85% against
-Website 14.46%, and a combined ceiling of ₹1.01 Cr (Q17).
+same 12.91% margin on ₹175.30 Cr of revenue (₹1.55 Cr less than recorded), ₹2.603 Cr of loss, a 73.2% headline share, Marketplace 8.85% against
+Website 14.46%, and a combined ceiling of ₹1.01 Cr (Q17). Quote overall margin as a range,
+12.9% to 13.7%.
 
 ## Finding 1: most of the loss is Technology at 10-20% discount
 
@@ -114,7 +115,7 @@ extra cost to Marketplace orders, so the gap is built in.
 **Without the flagged lines (2025).** The Marketplace gap is 5.82 points instead of 5.96,
 and R3 after removing overlap stays at ₹0.55 Cr. R1 rises from ₹0.39 Cr to ₹0.45 Cr, so
 the combined ceiling would be ₹1.00 Cr instead of ₹0.94 Cr. The lower figure is quoted.
-The 46 products are the same either way. The change in R1 comes from 7 flagged lines,
+The 46 products (Technology, list margin under 15%) are the same either way. The change in R1 comes from 7 flagged lines,
 almost all from one: `ORD-2025-005156-04` records sales of ₹6.14 lakh where quantity,
 price and discount give ₹0.61 lakh.
 

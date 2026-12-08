@@ -120,7 +120,7 @@ ORDER  BY Yr;
     and noisy, not falling.
 
     I rewrote the claim to "margin stayed between 12.9% and 14.4% while
-    revenue grew 2.4x", which is both true and a better story - growth is
+    revenue grew 2.4x" (12.3% to 13.3% without flagged lines), which is both true and a better story - growth is
     not improving the economics at all. Had I presented the original
     version, this table would have contradicted me.
 
@@ -747,6 +747,11 @@ ORDER  BY p.Category, f.DiscountBand;
    above 10% is re-priced at 10%. Assumes the same units still sell.
    ===================================================================== */
 
+-- The products R1 applies to: Technology with list margin under 15%
+SELECT COUNT(*) AS R1Products
+FROM   dim_product
+WHERE  Category = 'Technology' AND (ListPrice - StandardCost) / ListPrice < 0.15;
+
 -- Technology list margin (Finding 1)
 SELECT DISTINCT
        CAST(PERCENTILE_CONT(0.5) WITHIN GROUP
@@ -819,6 +824,7 @@ SELECT R1Lines,
             AS DECIMAL(10,2))                                     AS R3AfterR1_Cr
 FROM   agg;
 /*  Result:
+      R1Products           46
       MedianListMarginPct  21.1
       CellAvgDiscountPct   16.1
       Top 12 SKUs          net loss 0.95 Cr | line loss 1.17 Cr | 54.6% of Technology line loss
@@ -944,7 +950,8 @@ WITH s AS (
            SUM(CASE WHEN Channel='Website' AND YEAR(OrderDate)=2025 AND InR1=0 THEN Sales END)      AS WS
     FROM fx
 )
-SELECT CAST(100.0*Prof/Rev AS DECIMAL(6,2))                 AS MarginPct,
+SELECT CAST(Rev/1e7 AS DECIMAL(10,2))                       AS Revenue_Cr,
+       CAST(100.0*Prof/Rev AS DECIMAL(6,2))                 AS MarginPct,
        CAST(Loss/1e7 AS DECIMAL(8,4))                       AS Loss_Cr,
        CAST(100.0*CellLoss/Loss AS DECIMAL(6,2))            AS HeadlineSharePct,
        CAST(100.0*MpP4/MpS4 AS DECIMAL(6,2))                AS MarketplacePct,
@@ -953,7 +960,7 @@ SELECT CAST(100.0*Prof/Rev AS DECIMAL(6,2))                 AS MarginPct,
        CAST((WP/WS-MP/MS)*MS/1e7 AS DECIMAL(8,4))           AS R3AfterR1_Cr,
        CAST((R1+(WP/WS-MP/MS)*MS)/1e7 AS DECIMAL(8,4))      AS Combined_Cr
 FROM agg;
-/*  Result: margin 12.91 | loss 2.6030 Cr | headline share 73.22 | Marketplace 8.85,
+/*  Result: revenue 175.30 Cr (recorded 176.85, so Rs 1.55 Cr higher) | margin 12.91 | loss 2.6030 Cr | headline share 73.22 | Marketplace 8.85,
     Website 14.46 | R1 0.45 | R3 after R1 0.56 | combined 1.01.
     The conclusions hold under all three treatments.                      */
 
@@ -1004,7 +1011,8 @@ WHERE  Flagged = 0;
       all net lines     146,055   176.85   13.67   2.59   73.2
       without flagged   145,076   174.00   12.91   2.59   73.2
     The headline share does not move. Overall margin does, by 0.76 points,
-    so quote margin as 13.7% with that caveat.                           */
+    and correcting the lines gives 12.91 too, so quote margin as a range:
+    12.9% to 13.7%.                                                      */
 
 
 /* =====================================================================

@@ -47,7 +47,7 @@ right if they count different rows, so the rows are defined once:
 
 | | Action | Worth per year (2025 basis) |
 |---|---|---:|
-| R1 | Cap discounts at 10% on the Technology products whose list margin is under 15% | ₹0.39 Cr |
+| R1 | Cap discounts at 10% on the Technology products whose list margin is under 15% (46 products) | ₹0.39 Cr |
 | R2 | Review the 12 worst products: reprice, renegotiate cost or delist | overlaps R1, not added |
 | R3 | Renegotiate or reprice Marketplace | ₹0.55 Cr, after removing lines R1 covers |
 
@@ -77,7 +77,8 @@ The flagged rows move margins most: overall margin is 12.91% without them instea
 ₹2.594 Cr to ₹2.585 Cr and the 73.2% share does not change. Over the same four years, Marketplace margin is 8.9%
 against Website's 14.5% without them (9.7% against 15.1% with them), and the combined ceiling is ₹1.00 Cr instead of ₹0.94 Cr. The profit-rule breaches do not flip any loss flag (Q17).
 Correcting the flagged lines instead of removing them gives the same 12.91% margin and 73.2%
-share, with a ceiling of ₹1.01 Cr.
+share, with a ceiling of ₹1.01 Cr and revenue of ₹175.30 Cr (₹1.55 Cr less than recorded).
+Overall margin is therefore best quoted as a range, 12.9% to 13.7%.
 
 ## Running it
 
