@@ -71,7 +71,7 @@ Defects were counted on the raw data first (`sql/02_validation.sql`), then handl
 | Money-rule breaches | 1,049 | flagged, not corrected (700 pricing, ₹1.91 Cr gap; 349 profit, ₹0.80 lakh gap) |
 | `ReturnFlag` contradicts `OrderStatus` | 12 | `OrderStatus` is trusted; no metric reads `ReturnFlag` |
 
-The flagged rows matter for one figure: without them margin is 12.91% instead of 13.67%.
+The flagged rows move margins most: overall margin is 12.91% without them instead of 13.67%.
 979 of the 1,049 are completed orders. Only 69 of those are loss-making, so loss value moves only from
 ₹2.594 Cr to ₹2.585 Cr and the 73.2% share does not change. Over the same four years, Marketplace margin is 8.9%
 against Website's 14.5% without them (9.7% against 15.1% with them), and the combined ceiling is ₹1.00 Cr instead of ₹0.94 Cr. The profit-rule breaches do not flip any loss flag (Q17).
